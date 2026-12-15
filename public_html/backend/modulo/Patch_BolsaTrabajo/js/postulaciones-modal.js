@@ -535,6 +535,71 @@
             avisoEntrevista.style.display = estadoSeleccionado === 'entrevista' ? 'flex' : 'none';
         }
 
+        // Renderizar sección de historial de otras postulaciones del candidato (detección de registros previos)
+        const seccionHistorial = obtenerElemento('seccionHistorialCandidato');
+        const contadorOtras = obtenerElemento('contadorOtrasPostulaciones');
+        const listaOtras = obtenerElemento('listaOtrasPostulaciones');
+
+        if (seccionHistorial && listaOtras) {
+            const otras = Array.isArray(postulacion.otras_postulaciones)
+                ? postulacion.otras_postulaciones
+                : [];
+
+            if (otras.length > 0) {
+                if (contadorOtras) {
+                    contadorOtras.textContent = otras.length === 1
+                        ? '1 postulación adicional'
+                        : otras.length + ' postulaciones adicionales';
+                }
+
+                let htmlHistorial = '';
+                otras.forEach(function (op) {
+                    const estadoClass = op.estado === 'aceptado' ? 'accepted'
+                        : (op.estado === 'descartado' ? 'rejected'
+                        : (op.estado === 'entrevista' ? 'interview'
+                        : (op.estado === 'en_proceso' ? 'process' : 'review')));
+
+                    const estadoLabel = op.estado === 'aceptado' ? 'Aceptado'
+                        : (op.estado === 'descartado' ? 'Descartado'
+                        : (op.estado === 'entrevista' ? 'Entrevista'
+                        : (op.estado === 'en_proceso' ? 'En proceso' : 'Por revisar')));
+
+                    const fechaFormat = formatearFechaJS(op.fecha_postulacion);
+                    const citaTexto = op.fecha_entrevista ? ' &bull; <i class="fa fa-calendar-check" style="color:#159a5b;"></i> Cita: ' + formatearFechaJS(op.fecha_entrevista) : '';
+
+                    htmlHistorial += `
+                        <div class="patch-history-card">
+                            <div class="patch-history-main">
+                                <div class="patch-history-vacante">
+                                    <i class="fa fa-briefcase"></i>
+                                    <strong>${op.vacante_titulo || 'CV General'}</strong>
+                                </div>
+                                <div class="patch-history-meta">
+                                    <span><i class="fa fa-calendar-alt"></i> ${fechaFormat}</span>
+                                    <span><i class="fa fa-building"></i> ${op.vacante_modalidad || 'N/A'}</span>
+                                    ${citaTexto}
+                                </div>
+                            </div>
+                            <div class="patch-history-actions">
+                                <span class="patch-status ${estadoClass}">
+                                    ${estadoLabel}
+                                </span>
+                                <button type="button" class="patch-history-btn-view" onclick="cargarPostulacion(${op.id})" title="Consultar esta postulación del candidato">
+                                    <i class="fa fa-eye"></i> Consultar
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                listaOtras.innerHTML = htmlHistorial;
+                seccionHistorial.style.display = 'block';
+            } else {
+                seccionHistorial.style.display = 'none';
+                listaOtras.innerHTML = '';
+            }
+        }
+
         // Mostrar el modal.
         modal.classList.add('open');
         modal.setAttribute('aria-hidden', 'false');

@@ -364,6 +364,7 @@ $title = "Reportes y Estadísticas | Kombitec";
     <!-- Fuentes y estilos -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/Admin_Navbar.css">
     <link rel="stylesheet" href="css/Admin_Reportes.css">
     <link rel="stylesheet" href="css/Admin_Postulaciones.css">
 
@@ -371,51 +372,19 @@ $title = "Reportes y Estadísticas | Kombitec";
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-    <div class="patch-reportes-wrapper">
+    <?php
+    $paginaActiva = 'reportes';
+    require_once __DIR__ . '/partials/admin_navbar.php';
+    ?>
 
-        <!-- MENÚ DE USUARIO -->
-        <details class="patch-user-menu" id="patchUserMenu">
-            <summary aria-label="Abrir menú de usuario" aria-haspopup="true">
-                <span class="patch-user-avatar">
-                    <i class="fa fa-user" aria-hidden="true"></i>
-                </span>
-                <span class="patch-user-label"><?php echo e(adminNombre()); ?></span>
-                <i class="fa fa-chevron-down patch-user-arrow" aria-hidden="true"></i>
-            </summary>
-            <div class="patch-user-dropdown">
-                <div class="patch-user-info">
-                    <strong><?php echo e(adminNombre()); ?></strong>
-                    <span><?php echo e(adminCorreo() !== '' ? adminCorreo() : 'Sesión activa'); ?></span>
-                </div>
-                <div class="patch-user-divider"></div>
-                <a href="../../../cerrar_sesion.php">
-                    <i class="fa fa-sign-out-alt" aria-hidden="true"></i>
-                    <span>Cerrar sesión</span>
-                </a>
-            </div>
-        </details>
+    <div class="patch-reportes-wrapper">
 
         <div class="patch-reportes-container">
 
-            <!-- BARRA DE NAVEGACIÓN Y ACCIONES SUPERIORES -->
-            <div class="patch-reportes-actions">
-                <div class="patch-actions-left">
-                    <a href="Admin_Postulaciones.php" class="patch-reportes-btn">
-                        <i class="fa fa-arrow-left"></i>
-                        Postulaciones
-                    </a>
-                    <a href="Admin_BolsaTrabajo.php" class="patch-reportes-btn">
-                        <i class="fa fa-briefcase"></i>
-                        Vacantes
-                    </a>
-                    <a href="Admin_Plantillas_Correo.php" class="patch-reportes-btn">
-                        <i class="fa fa-envelope-open-text"></i>
-                        Plantillas
-                    </a>
-                </div>
-
+            <!-- ACCIONES SUPERIORES -->
+            <div class="patch-reportes-actions" style="justify-content: flex-end;">
                 <div class="patch-actions-right">
-                    <button type="button" class="patch-btn-export-excel" onclick="abrirModalExportar('postulaciones')">
+                    <button type="button" class="patch-btn-export-excel" onclick="abrirModalExportar('reporte_general')">
                         <i class="fa fa-file-excel"></i>
                         Exportar a Excel
                     </button>

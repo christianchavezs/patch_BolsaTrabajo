@@ -4360,7 +4360,34 @@ img,svg{
 
 .patch-modal-exportar {
     max-width: 620px !important;
+    max-height: calc(100vh - 32px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
     animation: patchModalPopIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.patch-modal-exportar form {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.patch-modal-exportar .patch-modal-body {
+    flex: 1 1 auto;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    min-height: 0;
+    padding: 20px 24px;
+}
+
+.patch-modal-exportar .patch-modal-footer {
+    flex-shrink: 0;
+    background: #fff;
+    border-top: 1px solid #e5e7eb;
+    padding: 14px 24px;
 }
 
 .patch-export-type-grid {
@@ -4498,4 +4525,139 @@ img,svg{
     .patch-date-range-grid {
         grid-template-columns: 1fr;
     }
+}
+
+/* =========================================================
+   DETECCIÓN DE CANDIDATOS RECURRENTES / HISTORIAL
+   ========================================================= */
+
+.patch-badge-candidato-recurrente {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 4px;
+    padding: 2px 7px;
+    background: #eafaf1;
+    color: #0f633d;
+    border: 1px solid #a3c9b4;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    width: fit-content;
+    box-shadow: 0 1px 3px rgba(15, 99, 61, 0.08);
+}
+
+.patch-badge-candidato-recurrente i {
+    color: #159a5b;
+    font-size: 10px;
+}
+
+.patch-history-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.patch-badge-counter {
+    background: #dff7e9;
+    color: #0b3b27;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 14px;
+    border: 1px solid #62d995;
+}
+
+.patch-history-description {
+    font-size: 12.5px;
+    color: #52635a;
+    line-height: 1.5;
+    margin-bottom: 14px;
+}
+
+.patch-candidate-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.patch-history-card {
+    background: #fdfefe;
+    border: 1px solid #d8e5dd;
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    transition: all 0.2s ease;
+}
+
+.patch-history-card:hover {
+    border-color: #39c97d;
+    background: #f4fcf7;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(15, 99, 61, 0.08);
+}
+
+.patch-history-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.patch-history-vacante {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #0b3b27;
+    font-size: 13.5px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.patch-history-vacante i {
+    color: #159a5b;
+}
+
+.patch-history-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.patch-history-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.patch-history-btn-view {
+    background: #ffffff;
+    color: #0f633d;
+    border: 1px solid #a3c9b4;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.patch-history-btn-view:hover {
+    background: #159a5b;
+    color: #ffffff;
+    border-color: #159a5b;
+    box-shadow: 0 2px 6px rgba(21, 154, 91, 0.25);
 }

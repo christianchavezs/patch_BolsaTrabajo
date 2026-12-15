@@ -117,6 +117,14 @@
                                     <div class="patch-candidate-info">
                                         <strong><?php echo e($nombrePostulante !== '' ? $nombrePostulante : 'Sin nombre'); ?></strong>
                                         <span><?php echo e($correoPostulante !== '' ? $correoPostulante : 'Sin correo'); ?></span>
+                                        <?php
+                                        $totalPostulacionesCandidato = (int)($postulacion['total_postulaciones_candidato'] ?? 1);
+                                        if ($totalPostulacionesCandidato > 1):
+                                        ?>
+                                            <span class="patch-badge-candidato-recurrente" title="Candidato con <?php echo $totalPostulacionesCandidato; ?> postulaciones en total">
+                                                <i class="fa fa-layer-group"></i> <?php echo $totalPostulacionesCandidato; ?> postulaciones
+                                            </span>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
                             </td>

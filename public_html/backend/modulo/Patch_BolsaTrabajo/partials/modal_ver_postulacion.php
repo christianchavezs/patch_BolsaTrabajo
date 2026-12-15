@@ -367,6 +367,28 @@
             </div>
 
 
+            <!-- SECCIÓN: DETECCIÓN Y CONSULTA DE POSTULACIONES ANTERIORES / DUPLICADOS -->
+            <div class="patch-modal-section" id="seccionHistorialCandidato" style="display: none;">
+
+                <div class="patch-history-section-header">
+                    <h3>
+                        <i class="fa fa-clock-rotate-left" style="color: #159a5b;"></i>
+                        Otras postulaciones de este candidato
+                    </h3>
+                    <span class="patch-badge-counter" id="contadorOtrasPostulaciones">0 anteriores</span>
+                </div>
+
+                <p class="patch-history-description">
+                    Se identificaron registros adicionales para este candidato mediante su correo electrónico o datos de contacto. Puedes consultar sus procesos anteriores:
+                </p>
+
+                <div id="listaOtrasPostulaciones" class="patch-candidate-history-list">
+                    <!-- Renderizado dinámico desde postulaciones-modal.js -->
+                </div>
+
+            </div>
+
+
             <!-- SECCIÓN: COMUNICACIÓN Y ENVÍO DE CORREOS -->
             <div class="patch-modal-section">
 

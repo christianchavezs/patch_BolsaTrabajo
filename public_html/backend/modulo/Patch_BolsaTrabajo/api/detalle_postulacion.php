@@ -167,6 +167,63 @@ try {
         'vacante' => $vacante
     ];
 
+    // =========================================================
+    // CONSULTAR OTRAS POSTULACIONES DEL CANDIDATO (HISTORIAL)
+    // =========================================================
+    $otrasPostulaciones = [];
+    $correoPostulante = trim((string)$fila['correo']);
+    $nombrePostulante = trim((string)$fila['nombre_completo']);
+    $idActual = (int)$fila['id'];
+
+    if ($correoPostulante !== '') {
+        $sqlOtras = "
+            SELECT
+                p2.id,
+                p2.id_bolsa,
+                p2.estado,
+                p2.fecha_postulacion,
+                p2.fecha_entrevista,
+                p2.fecha_ultimo_correo,
+                p2.tipo_ultimo_correo,
+                COALESCE(b2.titulo, 'CV General (Postulación espontánea)') AS vacante_titulo,
+                COALESCE(b2.modalidad, 'No especificada') AS vacante_modalidad,
+                COALESCE(b2.ubicacion, 'N/A') AS vacante_ubicacion
+            FROM patch_postulaciones p2
+            LEFT JOIN patch_BolsaTrabajo b2 ON b2.id = p2.id_bolsa
+            WHERE (LOWER(TRIM(p2.correo)) = LOWER(TRIM(?)) OR LOWER(TRIM(p2.nombre_completo)) = LOWER(TRIM(?)))
+              AND p2.id != ?
+            ORDER BY p2.fecha_postulacion DESC
+        ";
+
+        $stmtOtras = $conn->prepare($sqlOtras);
+        if ($stmtOtras) {
+            $stmtOtras->bind_param('ssi', $correoPostulante, $nombrePostulante, $idActual);
+            $stmtOtras->execute();
+            $resOtras = $stmtOtras->get_result();
+
+            if ($resOtras) {
+                while ($rowO = $resOtras->fetch_assoc()) {
+                    $otrasPostulaciones[] = [
+                        'id' => (int)$rowO['id'],
+                        'id_bolsa' => $rowO['id_bolsa'] !== null ? (int)$rowO['id_bolsa'] : null,
+                        'vacante_titulo' => (string)$rowO['vacante_titulo'],
+                        'vacante_modalidad' => (string)$rowO['vacante_modalidad'],
+                        'vacante_ubicacion' => (string)$rowO['vacante_ubicacion'],
+                        'estado' => (string)$rowO['estado'],
+                        'fecha_postulacion' => $rowO['fecha_postulacion'],
+                        'fecha_entrevista' => $rowO['fecha_entrevista'],
+                        'fecha_ultimo_correo' => $rowO['fecha_ultimo_correo'],
+                        'tipo_ultimo_correo' => $rowO['tipo_ultimo_correo']
+                    ];
+                }
+            }
+            $stmtOtras->close();
+        }
+    }
+
+    $postulacion['otras_postulaciones'] = $otrasPostulaciones;
+    $postulacion['total_otras_postulaciones'] = count($otrasPostulaciones);
+
     respuestaJSON(
         true,
         'Postulación obtenida correctamente.',

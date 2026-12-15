@@ -295,7 +295,8 @@ $sqlPostulaciones = "
         b.titulo AS vacante_titulo,
         b.ubicacion AS vacante_ubicacion,
         b.tipo_jornada AS vacante_jornada,
-        b.modalidad AS vacante_modalidad
+        b.modalidad AS vacante_modalidad,
+        (SELECT COUNT(*) FROM patch_postulaciones p_dup WHERE LOWER(TRIM(p_dup.correo)) = LOWER(TRIM(p.correo))) AS total_postulaciones_candidato
     FROM patch_postulaciones p
     INNER JOIN patch_BolsaTrabajo b
         ON b.id = p.id_bolsa
@@ -354,7 +355,8 @@ $sqlCVGenerales = "
         p.comentarios,
         p.estado,
         p.fecha_postulacion,
-        p.updated_at
+        p.updated_at,
+        (SELECT COUNT(*) FROM patch_postulaciones p_dup WHERE LOWER(TRIM(p_dup.correo)) = LOWER(TRIM(p.correo))) AS total_postulaciones_candidato
     FROM patch_postulaciones p
     WHERE p.id_bolsa IS NULL
     ORDER BY
@@ -403,70 +405,19 @@ $description = 'Administración de postulaciones y CV generales de Kombitec';
     >
 
     <!-- CSS DEL MÓDULO -->
+    <link rel="stylesheet" href="css/Admin_Navbar.css">
     <link rel="stylesheet" href="css/Admin_Postulaciones.css">
 </head>
 
 <body>
+    <?php
+    $paginaActiva = 'postulaciones';
+    require_once __DIR__ . '/partials/admin_navbar.php';
+    ?>
+
     <div class="patch-postulaciones-wrapper">
 
-        <!-- MENÚ DE USUARIO -->
-        <details class="patch-user-menu" id="patchUserMenu">
-            <summary
-                aria-label="Abrir menú de usuario"
-                aria-haspopup="true"
-            >
-                <span class="patch-user-avatar">
-                    <i class="fa fa-user" aria-hidden="true"></i>
-                </span>
-
-                <span class="patch-user-label"><?php echo e(adminNombre()); ?></span>
-
-                <i
-                    class="fa fa-chevron-down patch-user-arrow"
-                    aria-hidden="true"
-                ></i>
-            </summary>
-
-            <div class="patch-user-dropdown">
-                <div class="patch-user-info">
-                    <strong><?php echo e(adminNombre()); ?></strong>
-                    <span><?php echo e(adminCorreo() !== '' ? adminCorreo() : 'Sesión activa'); ?></span>
-                </div>
-
-                <div class="patch-user-divider"></div>
-
-                <a href="../../../cerrar_sesion.php">
-                    <i class="fa fa-sign-out-alt" aria-hidden="true"></i>
-                    <span>Cerrar sesión</span>
-                </a>
-            </div>
-        </details>
-
-
-
-
         <div class="patch-postulaciones-container">
-
-            <div class="patch-postulaciones-actions">
-                <a href="Admin_BolsaTrabajo.php" class="patch-postulaciones-btn">
-                    <i class="fa fa-arrow-left"></i>
-                    Regresar a vacantes
-                </a>
-                <a href="Admin_Reportes.php" class="patch-postulaciones-btn">
-                    <i class="fa fa-chart-pie"></i>
-                    Reportes y Estadísticas
-                </a>
-                <a href="Admin_Plantillas_Correo.php" class="patch-postulaciones-btn">
-                    <i class="fa fa-envelope-open-text"></i>
-                    Plantillas de correo
-                </a>
-                <button type="button" class="patch-btn-export" onclick="abrirModalExportar()">
-                    <i class="fa fa-file-excel"></i>
-                    Exportar a Excel
-                </button>
-            </div>
-
-            <br>
 
             <!-- ENCABEZADO -->
             <div class="patch-postulaciones-header">

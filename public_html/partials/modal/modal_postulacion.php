@@ -371,6 +371,46 @@
 
 </div>
 
+<!-- ALERTA CENTRADA DE POSTULACIÓN DUPLICADA -->
+<div class="modal-alerta-duplicado" id="alertaDuplicadoPostulacion" aria-hidden="true">
+    <div class="modal-alerta-duplicado-overlay" id="cerrarAlertaDuplicadoOverlay"></div>
+    <div class="modal-alerta-duplicado-card" role="alertdialog" aria-modal="true" aria-labelledby="alertaDuplicadoTitulo">
+        <div class="modal-alerta-duplicado-icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="44" height="44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="12" cy="12" r="10" stroke="#159a5b" stroke-width="2.2" fill="#dff7e9"/>
+                <path d="M12 7.5v6" stroke="#0b3b27" stroke-width="2.4" stroke-linecap="round"/>
+                <circle cx="12" cy="16.5" r="1.3" fill="#0b3b27"/>
+            </svg>
+        </div>
+        <h3 id="alertaDuplicadoTitulo" class="modal-alerta-duplicado-titulo">
+            Postulación ya registrada
+        </h3>
+        <p class="modal-alerta-duplicado-mensaje" id="alertaDuplicadoMensaje">
+            Ya existe una postulación previa a esta vacante asociada a tu correo electrónico.
+        </p>
+        <div class="modal-alerta-duplicado-info">
+            <div class="modal-alerta-info-fila">
+                <span class="modal-alerta-info-etiqueta">Vacante:</span>
+                <strong class="modal-alerta-info-valor" id="alertaDuplicadoVacante">Vacante</strong>
+            </div>
+            <div class="modal-alerta-info-fila">
+                <span class="modal-alerta-info-etiqueta">Correo:</span>
+                <strong class="modal-alerta-info-valor" id="alertaDuplicadoCorreo">correo@ejemplo.com</strong>
+            </div>
+            <div class="modal-alerta-info-fila" id="filaAlertaFecha">
+                <span class="modal-alerta-info-etiqueta">Fecha de registro:</span>
+                <span class="modal-alerta-info-valor" id="alertaDuplicadoFecha">--/--/----</span>
+            </div>
+        </div>
+        <p class="modal-alerta-duplicado-nota">
+            Tu información previa ya se encuentra registrada en nuestro sistema y está siendo evaluada por nuestro equipo de selección. No es necesario enviar una postulación duplicada a la misma vacante.
+        </p>
+        <button type="button" class="modal-alerta-duplicado-boton" id="btnEntendidoAlertaDuplicado">
+            Entendido
+        </button>
+    </div>
+</div>
+
 
 <style>
 
@@ -893,6 +933,136 @@
         }
     }
 
+    /* =====================================================
+       ALERTA CENTRADA DE CANDIDATO / POSTULACIÓN DUPLICADA
+       ===================================================== */
+    .modal-alerta-duplicado {
+        position: fixed;
+        inset: 0;
+        z-index: 100000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .25s cubic-bezier(0.16, 1, 0.3, 1), visibility .25s ease;
+    }
+
+    .modal-alerta-duplicado.activo {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .modal-alerta-duplicado-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(7, 39, 25, 0.72);
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+    }
+
+    .modal-alerta-duplicado-card {
+        position: relative;
+        z-index: 2;
+        width: min(100%, 470px);
+        background: #ffffff;
+        border-radius: 20px;
+        padding: 34px 30px 28px;
+        box-shadow: 0 25px 60px rgba(7, 39, 25, 0.38);
+        border: 2px solid #22b86a;
+        text-align: center;
+        transform: scale(0.92) translateY(12px);
+        transition: transform .28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-alerta-duplicado.activo .modal-alerta-duplicado-card {
+        transform: scale(1) translateY(0);
+    }
+
+    .modal-alerta-duplicado-icono {
+        margin: 0 auto 16px auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-alerta-duplicado-titulo {
+        font-size: 22px;
+        font-weight: 800;
+        color: #0b3b27;
+        margin: 0 0 10px 0;
+        letter-spacing: -0.3px;
+    }
+
+    .modal-alerta-duplicado-mensaje {
+        font-size: 14.5px;
+        color: #334155;
+        line-height: 1.5;
+        margin: 0 0 18px 0;
+    }
+
+    .modal-alerta-duplicado-info {
+        background: #f4fcf7;
+        border: 1px solid #dff7e9;
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin: 0 0 18px 0;
+        text-align: left;
+        font-size: 13px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .modal-alerta-info-fila {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .modal-alerta-info-etiqueta {
+        color: #52635a;
+        font-weight: 600;
+        font-size: 12.5px;
+    }
+
+    .modal-alerta-info-valor {
+        color: #0b3b27;
+        font-weight: 700;
+        text-align: right;
+        word-break: break-all;
+    }
+
+    .modal-alerta-duplicado-nota {
+        font-size: 12.5px;
+        color: #64748b;
+        line-height: 1.5;
+        margin: 0 0 22px 0;
+    }
+
+    .modal-alerta-duplicado-boton {
+        width: 100%;
+        background: linear-gradient(135deg, #12834d 0%, #22b86a 100%);
+        color: #ffffff;
+        font-size: 15px;
+        font-weight: 700;
+        padding: 13px 20px;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        box-shadow: 0 4px 16px rgba(18, 131, 77, 0.28);
+        transition: all .2s ease;
+    }
+
+    .modal-alerta-duplicado-boton:hover {
+        background: linear-gradient(135deg, #0b3b27 0%, #159a5b 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(18, 131, 77, 0.36);
+    }
 </style>
 
 
@@ -933,6 +1103,47 @@
     const contadorComentarios = document.getElementById('contadorComentarios');
 
     const mensaje = document.getElementById('mensajePostulacion');
+
+    const alertaDuplicadoModal = document.getElementById('alertaDuplicadoPostulacion');
+    const alertaDuplicadoTexto = document.getElementById('alertaDuplicadoMensaje');
+    const alertaDuplicadoVacante = document.getElementById('alertaDuplicadoVacante');
+    const alertaDuplicadoCorreo = document.getElementById('alertaDuplicadoCorreo');
+    const alertaDuplicadoFecha = document.getElementById('alertaDuplicadoFecha');
+    const btnEntendidoAlerta = document.getElementById('btnEntendidoAlertaDuplicado');
+    const cerrarAlertaOverlay = document.getElementById('cerrarAlertaDuplicadoOverlay');
+
+    function mostrarAlertaDuplicado(datos, textoMensaje) {
+        if (!alertaDuplicadoModal) return;
+
+        if (alertaDuplicadoTexto) {
+            alertaDuplicadoTexto.textContent = textoMensaje || 'Ya existe una postulación previa a esta vacante asociada a este correo electrónico.';
+        }
+        if (alertaDuplicadoVacante) {
+            alertaDuplicadoVacante.textContent = (datos && datos.vacante_titulo) || vacanteTexto.textContent || 'Esta vacante';
+        }
+        if (alertaDuplicadoCorreo) {
+            alertaDuplicadoCorreo.textContent = (datos && datos.correo_registrado) || campoCorreo.value || '';
+        }
+        if (alertaDuplicadoFecha) {
+            alertaDuplicadoFecha.textContent = (datos && datos.fecha_postulacion) || 'Registrada previamente';
+        }
+
+        alertaDuplicadoModal.classList.add('activo');
+        alertaDuplicadoModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function cerrarAlertaDuplicado() {
+        if (!alertaDuplicadoModal) return;
+        alertaDuplicadoModal.classList.remove('activo');
+        alertaDuplicadoModal.setAttribute('aria-hidden', 'true');
+    }
+
+    if (btnEntendidoAlerta) {
+        btnEntendidoAlerta.addEventListener('click', cerrarAlertaDuplicado);
+    }
+    if (cerrarAlertaOverlay) {
+        cerrarAlertaOverlay.addEventListener('click', cerrarAlertaDuplicado);
+    }
 
     const botonEnviar = document.getElementById('botonEnviarPostulacion');
     const textoBotonEnviar = botonEnviar?.querySelector('.modal-boton-principal-texto');
@@ -1614,6 +1825,12 @@
              */
 
             if (!respuesta.ok || !resultado.ok) {
+
+                if (resultado && resultado.datos && resultado.datos.duplicado) {
+                    mostrarAlertaDuplicado(resultado.datos, resultado.mensaje);
+                    mostrarMensaje(resultado.mensaje, 'error');
+                    return;
+                }
 
                 throw new Error(
                     resultado.mensaje ||

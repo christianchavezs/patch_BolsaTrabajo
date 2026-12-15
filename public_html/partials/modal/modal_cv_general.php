@@ -420,6 +420,46 @@
 
 </div>
 
+<!-- ALERTA CENTRADA DE CV GENERAL DUPLICADO -->
+<div class="modal-alerta-duplicado" id="alertaDuplicadoCVGeneral" aria-hidden="true">
+    <div class="modal-alerta-duplicado-overlay" id="cerrarAlertaDuplicadoCVOverlay"></div>
+    <div class="modal-alerta-duplicado-card" role="alertdialog" aria-modal="true" aria-labelledby="alertaDuplicadoCVTitulo">
+        <div class="modal-alerta-duplicado-icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="44" height="44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="12" cy="12" r="10" stroke="#159a5b" stroke-width="2.2" fill="#dff7e9"/>
+                <path d="M12 7.5v6" stroke="#0b3b27" stroke-width="2.4" stroke-linecap="round"/>
+                <circle cx="12" cy="16.5" r="1.3" fill="#0b3b27"/>
+            </svg>
+        </div>
+        <h3 id="alertaDuplicadoCVTitulo" class="modal-alerta-duplicado-titulo">
+            CV General ya registrado
+        </h3>
+        <p class="modal-alerta-duplicado-mensaje" id="alertaDuplicadoCVMensaje">
+            Ya hemos recibido tu currículum previamente asociado a este correo electrónico.
+        </p>
+        <div class="modal-alerta-duplicado-info">
+            <div class="modal-alerta-info-fila">
+                <span class="modal-alerta-info-etiqueta">Tipo:</span>
+                <strong class="modal-alerta-info-valor">CV General (Bolsa de talento)</strong>
+            </div>
+            <div class="modal-alerta-info-fila">
+                <span class="modal-alerta-info-etiqueta">Correo registrado:</span>
+                <strong class="modal-alerta-info-valor" id="alertaDuplicadoCVCorreo">correo@ejemplo.com</strong>
+            </div>
+            <div class="modal-alerta-info-fila">
+                <span class="modal-alerta-info-etiqueta">Fecha de recepción:</span>
+                <span class="modal-alerta-info-valor" id="alertaDuplicadoCVFecha">--/--/----</span>
+            </div>
+        </div>
+        <p class="modal-alerta-duplicado-nota">
+            Tu currículum ya forma parte de nuestra base de datos y será considerado cuando se abran convocatorias afines a tu perfil. No es necesario enviar tu CV general repetidas veces.
+        </p>
+        <button type="button" class="modal-alerta-duplicado-boton" id="btnEntendidoAlertaCV">
+            Entendido
+        </button>
+    </div>
+</div>
+
 
 <style>
 
@@ -949,6 +989,136 @@
 
     }
 
+    /* =====================================================
+       ALERTA CENTRADA DE CV GENERAL DUPLICADO
+       ===================================================== */
+    .modal-alerta-duplicado {
+        position: fixed;
+        inset: 0;
+        z-index: 100000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .25s cubic-bezier(0.16, 1, 0.3, 1), visibility .25s ease;
+    }
+
+    .modal-alerta-duplicado.activo {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .modal-alerta-duplicado-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(7, 39, 25, 0.72);
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+    }
+
+    .modal-alerta-duplicado-card {
+        position: relative;
+        z-index: 2;
+        width: min(100%, 470px);
+        background: #ffffff;
+        border-radius: 20px;
+        padding: 34px 30px 28px;
+        box-shadow: 0 25px 60px rgba(7, 39, 25, 0.38);
+        border: 2px solid #22b86a;
+        text-align: center;
+        transform: scale(0.92) translateY(12px);
+        transition: transform .28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-alerta-duplicado.activo .modal-alerta-duplicado-card {
+        transform: scale(1) translateY(0);
+    }
+
+    .modal-alerta-duplicado-icono {
+        margin: 0 auto 16px auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-alerta-duplicado-titulo {
+        font-size: 22px;
+        font-weight: 800;
+        color: #0b3b27;
+        margin: 0 0 10px 0;
+        letter-spacing: -0.3px;
+    }
+
+    .modal-alerta-duplicado-mensaje {
+        font-size: 14.5px;
+        color: #334155;
+        line-height: 1.5;
+        margin: 0 0 18px 0;
+    }
+
+    .modal-alerta-duplicado-info {
+        background: #f4fcf7;
+        border: 1px solid #dff7e9;
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin: 0 0 18px 0;
+        text-align: left;
+        font-size: 13px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .modal-alerta-info-fila {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .modal-alerta-info-etiqueta {
+        color: #52635a;
+        font-weight: 600;
+        font-size: 12.5px;
+    }
+
+    .modal-alerta-info-valor {
+        color: #0b3b27;
+        font-weight: 700;
+        text-align: right;
+        word-break: break-all;
+    }
+
+    .modal-alerta-duplicado-nota {
+        font-size: 12.5px;
+        color: #64748b;
+        line-height: 1.5;
+        margin: 0 0 22px 0;
+    }
+
+    .modal-alerta-duplicado-boton {
+        width: 100%;
+        background: linear-gradient(135deg, #12834d 0%, #22b86a 100%);
+        color: #ffffff;
+        font-size: 15px;
+        font-weight: 700;
+        padding: 13px 20px;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        box-shadow: 0 4px 16px rgba(18, 131, 77, 0.28);
+        transition: all .2s ease;
+    }
+
+    .modal-alerta-duplicado-boton:hover {
+        background: linear-gradient(135deg, #0b3b27 0%, #159a5b 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(18, 131, 77, 0.36);
+    }
 </style>
 
 
@@ -1045,6 +1215,43 @@
         document.getElementById(
             'mensajeCVGeneral'
         );
+
+    const alertaDuplicadoCVModal = document.getElementById('alertaDuplicadoCVGeneral');
+    const alertaDuplicadoCVMensaje = document.getElementById('alertaDuplicadoCVMensaje');
+    const alertaDuplicadoCVCorreo = document.getElementById('alertaDuplicadoCVCorreo');
+    const alertaDuplicadoCVFecha = document.getElementById('alertaDuplicadoCVFecha');
+    const btnEntendidoAlertaCV = document.getElementById('btnEntendidoAlertaCV');
+    const cerrarAlertaCVOverlay = document.getElementById('cerrarAlertaDuplicadoCVOverlay');
+
+    function mostrarAlertaDuplicadoCV(datos, textoMensaje) {
+        if (!alertaDuplicadoCVModal) return;
+
+        if (alertaDuplicadoCVMensaje) {
+            alertaDuplicadoCVMensaje.textContent = textoMensaje || 'Ya existe un CV general registrado con este correo.';
+        }
+        if (alertaDuplicadoCVCorreo) {
+            alertaDuplicadoCVCorreo.textContent = (datos && datos.correo_registrado) || campoCorreo.value || '';
+        }
+        if (alertaDuplicadoCVFecha) {
+            alertaDuplicadoCVFecha.textContent = (datos && datos.fecha_postulacion) || 'Registrado previamente';
+        }
+
+        alertaDuplicadoCVModal.classList.add('activo');
+        alertaDuplicadoCVModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function cerrarAlertaDuplicadoCV() {
+        if (!alertaDuplicadoCVModal) return;
+        alertaDuplicadoCVModal.classList.remove('activo');
+        alertaDuplicadoCVModal.setAttribute('aria-hidden', 'true');
+    }
+
+    if (btnEntendidoAlertaCV) {
+        btnEntendidoAlertaCV.addEventListener('click', cerrarAlertaDuplicadoCV);
+    }
+    if (cerrarAlertaCVOverlay) {
+        cerrarAlertaCVOverlay.addEventListener('click', cerrarAlertaDuplicadoCV);
+    }
 
     const botonEnviar =
         document.getElementById(
@@ -1899,6 +2106,12 @@
                     !respuesta.ok ||
                     !resultado.ok
                 ) {
+
+                    if (resultado && resultado.datos && resultado.datos.duplicado) {
+                        mostrarAlertaDuplicadoCV(resultado.datos, resultado.mensaje);
+                        mostrarMensaje(resultado.mensaje, 'error');
+                        return;
+                    }
 
                     throw new Error(
                         resultado.mensaje ||

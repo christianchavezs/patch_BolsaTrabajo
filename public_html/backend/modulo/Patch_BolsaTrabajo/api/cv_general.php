@@ -160,6 +160,55 @@ if (mb_strlen($comentarios) > 2000) {
 
 
 /* =========================================================
+   DETECCIÓN DE CV GENERAL DUPLICADO
+   ========================================================= */
+
+$correoLimpio = mb_strtolower(trim($correo), 'UTF-8');
+$nombreLimpio = mb_strtolower(trim($nombreCompleto), 'UTF-8');
+
+$sqlDuplicadoCV = "
+    SELECT id, nombre_completo, correo, estado, fecha_postulacion
+    FROM patch_postulaciones
+    WHERE id_bolsa IS NULL
+      AND LOWER(TRIM(correo)) = ?
+    ORDER BY id DESC
+    LIMIT 1
+";
+
+$stmtDupCV = $conn->prepare($sqlDuplicadoCV);
+if ($stmtDupCV) {
+    $stmtDupCV->bind_param('s', $correoLimpio);
+    $stmtDupCV->execute();
+    $resDupCV = $stmtDupCV->get_result();
+
+    if ($resDupCV && $resDupCV->num_rows > 0) {
+        $postulacionPrevia = $resDupCV->fetch_assoc();
+        $stmtDupCV->close();
+
+        $fechaPreviaFormateada = !empty($postulacionPrevia['fecha_postulacion'])
+            ? date('d/m/Y H:i', strtotime($postulacionPrevia['fecha_postulacion']))
+            : 'previamente';
+
+        respuestaJSON(
+            false,
+            'Ya hemos recibido tu CV general previamente con el correo ' . $correo . '. Tu información se encuentra en nuestra base de talento para futuras vacantes.',
+            [
+                'duplicado'         => true,
+                'tipo_coincidencia' => 'cv_general',
+                'id_postulacion'    => (int)$postulacionPrevia['id'],
+                'nombre_registrado' => (string)$postulacionPrevia['nombre_completo'],
+                'correo_registrado' => (string)$postulacionPrevia['correo'],
+                'vacante_titulo'    => 'CV General (Postulación espontánea)',
+                'fecha_postulacion' => $fechaPreviaFormateada,
+                'estado'            => (string)$postulacionPrevia['estado']
+            ]
+        );
+    }
+    $stmtDupCV->close();
+}
+
+
+/* =========================================================
    VALIDAR ARCHIVO CV
    ========================================================= */
 

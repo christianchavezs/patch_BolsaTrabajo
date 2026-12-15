@@ -456,38 +456,6 @@ $adminNombre = adminNombre();
         .badge-accepted { background: #dcfce7; color: #15803d; }
         .badge-rejected { background: #fee2e2; color: #b91c1c; }
 
-        /* BLOQUE DE FIRMAS */
-        .signature-section {
-            margin-top: 45px;
-            padding-top: 20px;
-            border-top: 1px dashed #cbd5e1;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 40px;
-            page-break-inside: avoid;
-        }
-
-        .signature-box {
-            text-align: center;
-        }
-
-        .signature-line {
-            width: 80%;
-            margin: 45px auto 8px auto;
-            border-bottom: 1px solid #334155;
-        }
-
-        .signature-title {
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--green-dark);
-        }
-
-        .signature-role {
-            font-size: 11px;
-            color: var(--text-muted);
-        }
-
         /* REGLAS PARA IMPRESIÓN Y PDF */
         @media print {
             body {
@@ -762,21 +730,6 @@ $adminNombre = adminNombre();
                 </tbody>
             </table>
         <?php endif; ?>
-
-        <!-- FIRMAS Y CONFORMIDAD EJECUTIVA -->
-        <div class="signature-section">
-            <div class="signature-box">
-                <div class="signature-line"></div>
-                <div class="signature-title"><?php echo e($adminNombre); ?></div>
-                <div class="signature-role">Responsable de Recursos Humanos / Reclutamiento</div>
-            </div>
-
-            <div class="signature-box">
-                <div class="signature-line"></div>
-                <div class="signature-title">Dirección de Operaciones / Administración</div>
-                <div class="signature-role">Kombitec S.A. de C.V.</div>
-            </div>
-        </div>
 
     </div><!-- /report-page -->
 

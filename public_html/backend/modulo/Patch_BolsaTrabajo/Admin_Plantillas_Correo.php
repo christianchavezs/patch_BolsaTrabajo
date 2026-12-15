@@ -43,50 +43,18 @@ $description = "Administración de plantillas de correo para seguimiento de cand
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- CSS del módulo -->
+    <link rel="stylesheet" href="css/Admin_Navbar.css">
     <link rel="stylesheet" href="css/Admin_Plantillas.css">
 </head>
 <body>
+    <?php
+    $paginaActiva = 'plantillas';
+    require_once __DIR__ . '/partials/admin_navbar.php';
+    ?>
+
     <div class="patch-plantillas-wrapper">
 
-        <!-- MENÚ DE USUARIO -->
-        <details class="patch-user-menu" id="patchUserMenu">
-            <summary aria-label="Abrir menú de usuario" aria-haspopup="true">
-                <span class="patch-user-avatar">
-                    <i class="fa fa-user" aria-hidden="true"></i>
-                </span>
-                <span class="patch-user-label"><?php echo e(adminNombre()); ?></span>
-                <i class="fa fa-chevron-down patch-user-arrow" aria-hidden="true"></i>
-            </summary>
-            <div class="patch-user-dropdown">
-                <div class="patch-user-info">
-                    <strong><?php echo e(adminNombre()); ?></strong>
-                    <span><?php echo e(adminCorreo() !== '' ? adminCorreo() : 'Sesión activa'); ?></span>
-                </div>
-                <div class="patch-user-divider"></div>
-                <a href="../../../cerrar_sesion.php">
-                    <i class="fa fa-sign-out-alt" aria-hidden="true"></i>
-                    <span>Cerrar sesión</span>
-                </a>
-            </div>
-        </details>
-
         <div class="patch-plantillas-container">
-
-            <!-- ACCIONES DE RETORNO -->
-            <div class="patch-plantillas-actions">
-                <a href="Admin_Postulaciones.php" class="patch-plantillas-btn">
-                    <i class="fa fa-arrow-left"></i>
-                    Regresar a Postulaciones
-                </a>
-                <a href="Admin_Reportes.php" class="patch-plantillas-btn">
-                    <i class="fa fa-chart-pie"></i>
-                    Reportes y Estadísticas
-                </a>
-                <a href="Admin_BolsaTrabajo.php" class="patch-plantillas-btn">
-                    <i class="fa fa-briefcase"></i>
-                    Ir a Vacantes
-                </a>
-            </div>
 
             <!-- ENCABEZADO -->
             <div class="patch-plantillas-header">

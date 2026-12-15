@@ -38,6 +38,7 @@ $description = "";
     >
 
     <!-- CSS del módulo -->
+    <link rel="stylesheet" href="css/Admin_Navbar.css">
     <link rel="stylesheet" href="css/Admin_BolsaTrabajo.css">
 
     <!-- Font Awesome -->
@@ -45,54 +46,16 @@ $description = "";
         rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     >
-
-    
 </head>
 
 <body>
 
-
-
-<body>
-
-
-
-   
+<?php
+$paginaActiva = 'vacantes';
+require_once __DIR__ . '/partials/admin_navbar.php';
+?>
 
 <div class="patch-bolsa-wrapper">
-
-    <!-- MENÚ DE USUARIO -->
-<details class="patch-user-menu" id="patchUserMenu">
-    <summary
-        aria-label="Abrir menú de usuario"
-        aria-haspopup="true"
-    >
-        <span class="patch-user-avatar">
-            <i class="fa fa-user" aria-hidden="true"></i>
-        </span>
-
-        <span class="patch-user-label"><?php echo htmlspecialchars(adminNombre(), ENT_QUOTES, 'UTF-8'); ?></span>
-
-        <i
-            class="fa fa-chevron-down patch-user-arrow"
-            aria-hidden="true"
-        ></i>
-    </summary>
-
-    <div class="patch-user-dropdown">
-        <div class="patch-user-info">
-            <strong><?php echo htmlspecialchars(adminNombre(), ENT_QUOTES, 'UTF-8'); ?></strong>
-            <span><?php echo htmlspecialchars(adminCorreo() !== '' ? adminCorreo() : 'Sesión activa', ENT_QUOTES, 'UTF-8'); ?></span>
-        </div>
-
-        <div class="patch-user-divider"></div>
-
-        <a href="../../../cerrar_sesion.php">
-            <i class="fa fa-sign-out-alt" aria-hidden="true"></i>
-            <span>Cerrar sesión</span>
-        </a>
-    </div>
-</details>
 
     <div class="container">
 
@@ -113,42 +76,6 @@ $description = "";
             <div class="patch-bolsa-header-actions">
 
                 <a
-                    href="Admin_Postulaciones.php"
-                    class="patch-btn-primary"
-                    id="btnMostrarPostulaciones"
-                >
-                    <i class="fa fa-users" aria-hidden="true"></i>
-                    Mostrar Postulaciones
-                </a>
-
-                <a
-                    href="Admin_Reportes.php"
-                    class="patch-btn-primary"
-                    id="btnReportes"
-                >
-                    <i class="fa fa-chart-pie" aria-hidden="true"></i>
-                    Reportes
-                </a>
-
-                <a
-                    href="Admin_Plantillas_Correo.php"
-                    class="patch-btn-primary"
-                    id="btnPlantillasCorreo"
-                >
-                    <i class="fa fa-envelope-open-text" aria-hidden="true"></i>
-                    Plantillas de correo
-                </a>
-
-                <a
-                    href="javascript:;"
-                    class="patch-btn-primary"
-                    id="btnMostrarArchivadas"
-                >
-                    <i class="fa fa-archive" aria-hidden="true"></i>
-                    Vacantes archivadas
-                </a>
-
-                <a
                     href="javascript:;"
                     class="patch-btn-primary"
                     id="btnNuevaVacante"
@@ -157,7 +84,15 @@ $description = "";
                     Nueva vacante
                 </a>
 
-                
+                <a
+                    href="javascript:;"
+                    class="patch-btn-primary"
+                    id="btnMostrarArchivadas"
+                    style="background: #ffffff; color: #0f633d; border: 1px solid #d8e5dd;"
+                >
+                    <i class="fa fa-archive" aria-hidden="true"></i>
+                    Vacantes archivadas
+                </a>
 
             </div>
         </div>
@@ -312,32 +247,10 @@ $description = "";
     document.addEventListener('DOMContentLoaded', function () {
         cargarVacantes();
     });
-
-    // Cerrar el menú de usuario al hacer clic fuera de él.
-    document.addEventListener('click', function (event) {
-        const menu = document.getElementById('patchUserMenu');
-
-        if (menu && !menu.contains(event.target)) {
-            menu.removeAttribute('open');
-        }
-    });
-
-    // Cerrar el menú con la tecla Escape.
-    document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') {
-            const menu = document.getElementById('patchUserMenu');
-
-            if (menu) {
-                menu.removeAttribute('open');
-                const boton = menu.querySelector('summary');
-
-                if (boton) {
-                    boton.focus();
-                }
-            }
-        }
-    });
 </script>
+
+<?php require_once __DIR__ . '/partials/modal_exportar_excel.php'; ?>
+<script src="js/exportar-excel.js"></script>
 
 </body>
 </html>

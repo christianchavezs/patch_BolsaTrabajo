@@ -56,6 +56,14 @@
                                     <div class="patch-candidate-info">
                                         <strong><?php echo e($nombreCV !== '' ? $nombreCV : 'Sin nombre'); ?></strong>
                                         <span><?php echo e($correoCV !== '' ? $correoCV : 'Sin correo'); ?></span>
+                                        <?php
+                                        $totalPostulacionesCandidato = (int)($cv['total_postulaciones_candidato'] ?? 1);
+                                        if ($totalPostulacionesCandidato > 1):
+                                        ?>
+                                            <span class="patch-badge-candidato-recurrente" title="Candidato con <?php echo $totalPostulacionesCandidato; ?> postulaciones en total">
+                                                <i class="fa fa-layer-group"></i> <?php echo $totalPostulacionesCandidato; ?> postulaciones
+                                            </span>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
                             </td>

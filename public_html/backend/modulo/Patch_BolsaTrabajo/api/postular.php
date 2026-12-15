@@ -152,6 +152,72 @@ $stmtVacante->close();
 
 
 /* =========================================================
+   DETECCIÓN DE POSTULACIÓN DUPLICADA A ESTA VACANTE
+   ========================================================= */
+
+$correoLimpio = mb_strtolower(trim($correo), 'UTF-8');
+$nombreLimpio = mb_strtolower(trim($nombre), 'UTF-8');
+
+// Extraer palabras significativas del nombre (al menos 3 letras)
+$palabrasIngresadas = array_values(array_filter(
+    preg_split('/[\s,\.\-_]+/', $nombreLimpio),
+    fn($p) => mb_strlen($p, 'UTF-8') >= 3 && !in_array($p, ['del', 'los', 'las', 'san', 'ing', 'lic'], true)
+));
+
+// Buscar si ya existe una postulación previa para ESTA VACANTE con el mismo correo electrónico
+$sqlDuplicado = "
+    SELECT id, nombre_completo, correo, estado, fecha_postulacion
+    FROM patch_postulaciones
+    WHERE id_bolsa = ?
+      AND LOWER(TRIM(correo)) = ?
+    ORDER BY id DESC
+    LIMIT 1
+";
+
+$stmtDuplicado = $conn->prepare($sqlDuplicado);
+if ($stmtDuplicado) {
+    $stmtDuplicado->bind_param('is', $idBolsa, $correoLimpio);
+    $stmtDuplicado->execute();
+    $resDup = $stmtDuplicado->get_result();
+
+    if ($resDup && $resDup->num_rows > 0) {
+        $postulacionPrevia = $resDup->fetch_assoc();
+        $stmtDuplicado->close();
+
+        // Verificar coincidencia de nombres
+        $nombrePrevioLimpio = mb_strtolower(trim((string)$postulacionPrevia['nombre_completo']), 'UTF-8');
+        $palabrasPrevias = array_values(array_filter(
+            preg_split('/[\s,\.\-_]+/', $nombrePrevioLimpio),
+            fn($p) => mb_strlen($p, 'UTF-8') >= 3 && !in_array($p, ['del', 'los', 'las', 'san', 'ing', 'lic'], true)
+        ));
+
+        $coincidenciasNombres = array_intersect($palabrasIngresadas, $palabrasPrevias);
+
+        $fechaPreviaFormateada = !empty($postulacionPrevia['fecha_postulacion'])
+            ? date('d/m/Y H:i', strtotime($postulacionPrevia['fecha_postulacion']))
+            : 'previamente';
+
+        respuestaJSON(
+            false,
+            'Ya existe una postulación previa a esta vacante asociada al correo electrónico ' . $correo . '. Tu postulación se encuentra registrada y en evaluación por nuestro equipo.',
+            [
+                'duplicado'            => true,
+                'tipo_coincidencia'    => 'correo_vacante',
+                'id_postulacion'       => (int)$postulacionPrevia['id'],
+                'nombre_registrado'    => (string)$postulacionPrevia['nombre_completo'],
+                'correo_registrado'    => (string)$postulacionPrevia['correo'],
+                'vacante_titulo'       => $tituloVacante,
+                'fecha_postulacion'    => $fechaPreviaFormateada,
+                'estado'               => (string)$postulacionPrevia['estado'],
+                'coincidencias_nombre' => count($coincidenciasNombres)
+            ]
+        );
+    }
+    $stmtDuplicado->close();
+}
+
+
+/* =========================================================
    VALIDAR ARCHIVO CV
    ========================================================= */
 
