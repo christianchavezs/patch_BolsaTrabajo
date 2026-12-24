@@ -34,11 +34,13 @@ if ($metodo === 'GET') {
 }
 
 if ($metodo === 'POST') {
-    $clave  = trim((string)($_POST['clave'] ?? ''));
-    $asunto = trim((string)($_POST['asunto'] ?? ''));
-    $cuerpo = trim((string)($_POST['cuerpo'] ?? ''));
+    $clave         = trim((string)($_POST['clave'] ?? ''));
+    $asunto        = trim((string)($_POST['asunto'] ?? ''));
+    $cuerpo        = trim((string)($_POST['cuerpo'] ?? ''));
+    $requiereFecha = isset($_POST['requiere_fecha']) && $_POST['requiere_fecha'] === '1' ? 1 : 0;
 
-    if ($clave !== 'positivo' && $clave !== 'negativo') {
+    $clavesPermitidas = obtenerClavesPlantillasPermitidas();
+    if (!in_array($clave, $clavesPermitidas, true)) {
         respuestaJSON(false, 'La clave de plantilla especificada no es válida.');
     }
 
@@ -51,12 +53,13 @@ if ($metodo === 'POST') {
     }
 
     try {
-        $exito = guardarPlantillaCorreo($conn, $clave, $asunto, $cuerpo);
+        $exito = guardarPlantillaCorreo($conn, $clave, $asunto, $cuerpo, $requiereFecha);
         if ($exito) {
             respuestaJSON(true, 'Plantilla guardada exitosamente.', [
-                'clave'  => $clave,
-                'asunto' => $asunto,
-                'cuerpo' => $cuerpo
+                'clave'          => $clave,
+                'asunto'         => $asunto,
+                'cuerpo'         => $cuerpo,
+                'requiere_fecha' => $requiereFecha
             ]);
         } else {
             respuestaJSON(false, 'No se pudo actualizar la plantilla en la base de datos.');

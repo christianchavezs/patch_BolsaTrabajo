@@ -73,14 +73,15 @@
         // Formatear saltos de línea
         seguro = seguro.replace(/\n/g, '<br>');
 
-        // Si detecta la línea de cita de entrevista, convertirla en tarjeta destacada con fecha y horario en negrita
-        const regexCita = /(?:📅\s*)?Cita de entrevista:\s*([^<]+)/i;
+        // Si detecta la línea de cita o periodo/horario, convertirla en tarjeta destacada con fecha y horario en negrita
+        const regexCita = /(?:📅\s*)?(Cita de entrevista|Cita de examen médico|Cita de estudio socioeconómico|Cita para firma de contrato|Periodo y horario|Horario y vigencia):\s*([^<]+)/i;
         if (regexCita.test(seguro)) {
-            seguro = seguro.replace(regexCita, function (match, p1) {
+            seguro = seguro.replace(regexCita, function (match, titulo, detalle) {
+                const subtitulo = /periodo|horario/i.test(titulo) ? titulo.trim() : titulo.trim() + ' confirmada';
                 return '<div style="background: #f4fcf7; border: 1px solid #bbf7d0; border-left: 5px solid #159a5b; padding: 14px 18px; border-radius: 8px; margin: 16px 0; box-shadow: 0 2px 6px rgba(21, 154, 91, 0.08);">' +
-                       '<div style="color: #12834d; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">📅 Cita de entrevista confirmada</div>' +
+                       '<div style="color: #12834d; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">📅 ' + subtitulo + '</div>' +
                        '<div style="font-size: 14.5px; color: #17211c;">' +
-                       '<strong>Fecha y Horario:</strong> <span style="color: #0f633d; font-weight: 700;">' + p1.trim() + '</span>' +
+                       '<strong>Fecha y Horario:</strong> <span style="color: #0f633d; font-weight: 700;">' + detalle.trim() + '</span>' +
                        '</div>' +
                        '</div>';
             });
@@ -91,7 +92,7 @@
 
     // Conectar vistas previas en tiempo real
     function initPreviews() {
-        ['positivo', 'negativo'].forEach(function (clave) {
+        ['positivo', 'examen_medico', 'estudio_socioeconomico', 'aceptado', 'negativo'].forEach(function (clave) {
             const textarea = document.getElementById('cuerpo_' + clave);
             const previewEl = document.getElementById('preview_' + clave);
 
@@ -131,6 +132,25 @@
         });
     }
 
+    // Mostrar/ocultar la etiqueta {fecha_entrevista} según el modo de fecha seleccionado
+    function initFechaToggles() {
+        document.querySelectorAll('.radio-modo-fecha').forEach(function (radio) {
+            radio.addEventListener('change', function () {
+                if (!this.checked) return;
+                const clave = this.dataset.clave;
+                const modo = this.value;
+                const chip = document.querySelector('.patch-var-chip-fecha[data-clave="' + clave + '"]');
+                const desc = document.getElementById('desc_fecha_' + clave);
+                if (chip) {
+                    chip.style.display = (modo === 'ninguna') ? 'none' : '';
+                }
+                if (desc) {
+                    desc.textContent = (modo === 'intervalo') ? '(Periodo y horarios)' : '(Fecha y hora de la cita)';
+                }
+            });
+        });
+    }
+
     // Guardado por AJAX de plantillas
     function initForms() {
         document.querySelectorAll('.form-guardar-plantilla').forEach(function (form) {
@@ -141,11 +161,14 @@
                 const clave = form.dataset.clave;
                 const asuntoInput = form.querySelector('[name="asunto"]');
                 const cuerpoInput = form.querySelector('[name="cuerpo"]');
+                const modoFechaInput = form.querySelector('[name="modo_fecha"]:checked');
 
                 if (!asuntoInput || !cuerpoInput) return;
 
                 const asunto = asuntoInput.value.trim();
                 const cuerpo = cuerpoInput.value.trim();
+                const modoFecha = modoFechaInput ? modoFechaInput.value : 'ninguna';
+                const requiereFecha = (modoFecha === 'ninguna') ? '0' : '1';
 
                 if (!asunto) {
                     mostrarToast('Por favor ingresa el asunto del correo.', true);
@@ -168,13 +191,15 @@
                 formData.append('clave', clave);
                 formData.append('asunto', asunto);
                 formData.append('cuerpo', cuerpo);
+                formData.append('modo_fecha', modoFecha);
+                formData.append('requiere_fecha', requiereFecha);
 
                 fetch('api/plantillas_correo.php', {
                     method: 'POST',
                     body: formData,
                     credentials: 'same-origin',
                     headers: {
-                        'Accept': 'application/json'
+                        'Accept': 'application/json' 
                     }
                 })
                 .then(function (res) {
@@ -192,8 +217,9 @@
                 })
                 .finally(function () {
                     if (btnSubmit) {
+                        const labelOriginal = form.dataset.btnLabel || 'Guardar plantilla';
                         btnSubmit.disabled = false;
-                        btnSubmit.innerHTML = '<i class="fa fa-floppy-disk"></i> Guardar plantilla';
+                        btnSubmit.innerHTML = '<i class="fa fa-floppy-disk"></i> ' + labelOriginal;
                     }
                 });
             });
@@ -204,6 +230,7 @@
         initTabs();
         initPreviews();
         initChips();
+        initFechaToggles();
         initForms();
     });
 

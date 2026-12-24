@@ -31,14 +31,14 @@ $tipoCorreo      = trim((string)($_POST['tipo_correo'] ?? ''));
 $asunto          = trim((string)($_POST['asunto'] ?? ''));
 $cuerpo          = trim((string)($_POST['cuerpo'] ?? ''));
 $fechaEntrevista = trim((string)($_POST['fecha_entrevista'] ?? ''));
-$actualizarEstado = isset($_POST['actualizar_estado']) && $_POST['actualizar_estado'] === '1';
 
 if ($idPostulacion === false || $idPostulacion === null || $idPostulacion <= 0) {
     respuestaJSON(false, 'El identificador de la postulación no es válido.');
 }
 
-if ($tipoCorreo !== 'positivo' && $tipoCorreo !== 'negativo') {
-    respuestaJSON(false, 'El tipo de correo no es válido (debe ser positivo o negativo).');
+$tiposPermitidos = obtenerClavesPlantillasPermitidas();
+if (!in_array($tipoCorreo, $tiposPermitidos, true)) {
+    respuestaJSON(false, 'El tipo de correo especificado no es válido.');
 }
 
 if ($asunto === '') {
@@ -120,11 +120,12 @@ $cuerpoFormateado = preg_replace(
     $cuerpoFormateado
 );
 
-// 4. Transformar la cita de entrevista en una tarjeta visual elegante destacando fecha y horario en negrita
+// 4. Transformar la cita programada en una tarjeta visual elegante destacando fecha y horario en negrita
 $cuerpoFormateado = preg_replace_callback(
-    '/(?:📅\s*)?Cita de entrevista:\s*([^\n<]+)/iu',
+    '/(?:📅\s*)?(Cita de entrevista|Cita de examen médico|Cita de estudio socioeconómico|Cita para firma de contrato):\s*([^\n<]+)/iu',
     function ($matches) {
-        $detalleTexto = trim($matches[1]);
+        $tituloCita = trim($matches[1]);
+        $detalleTexto = trim($matches[2]);
         $htmlCita = '';
 
         if (preg_match('/^(.*?)\s+a\s+las\s+(.*?)$/iu', $detalleTexto, $partes)) {
@@ -140,14 +141,21 @@ $cuerpoFormateado = preg_replace_callback(
 
         return '<div style="background: #f4fcf7; border: 1px solid #bbf7d0; border-left: 5px solid #159a5b; padding: 16px 20px; border-radius: 8px; margin: 20px 0; box-shadow: 0 2px 8px rgba(21, 154, 91, 0.08);">' .
                '<strong style="display: block; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; color: #12834d; margin-bottom: 4px;">' .
-               'Cita de Entrevista Agendada</strong>' .
+               htmlspecialchars($tituloCita, ENT_QUOTES, 'UTF-8') . ' Agendada</strong>' .
                $htmlCita .
                '</div>';
     },
     $cuerpoFormateado
 );
 
-$etiquetaTipo = ($tipoCorreo === 'positivo') ? 'Proceso de Selección &middot; Cita de Entrevista' : 'Notificación de Postulación';
+$etiquetaTipo = match ($tipoCorreo) {
+    'positivo'               => 'Proceso de Selección &middot; Cita de Entrevista',
+    'examen_medico'          => 'Proceso de Selección &middot; Examen Médico',
+    'estudio_socioeconomico' => 'Proceso de Selección &middot; Estudio Socioeconómico',
+    'aceptado'               => 'Proceso de Selección &middot; Bienvenida y Contratación',
+    'negativo'               => 'Notificación de Postulación',
+    default                  => 'Seguimiento de Postulación',
+};
 
 $htmlMensaje = '
 <!DOCTYPE html>
@@ -223,19 +231,18 @@ try {
     respuestaJSON(false, 'Error al enviar el correo: ' . $th->getMessage());
 }
 
-// Registrar en la base de datos
-$nuevoEstado = $postulacion['estado'];
-$notaRegistro = '[' . date('d/m/Y H:i') . '] Correo (' . ($tipoCorreo === 'positivo' ? 'Positivo / Entrevista' : 'Negativo / Descarte') . ') enviado a ' . $correoDestino;
+// Registrar en la base de datos SIN modificar automáticamente el estado de la postulación
+$estadoActual = (string)($postulacion['estado'] ?? 'nueva');
+$etiquetaRegistro = obtenerEtiquetaPlantillaCorreo($tipoCorreo);
+$notaRegistro = '[' . date('d/m/Y H:i') . '] Correo (' . $etiquetaRegistro . ') enviado a ' . $correoDestino;
 
-if ($tipoCorreo === 'positivo' && $fechaEntrevista !== '') {
+$permiteFecha = in_array($tipoCorreo, ['positivo', 'examen_medico', 'estudio_socioeconomico', 'aceptado'], true);
+
+if ($permiteFecha && $fechaEntrevista !== '') {
     $timestamp = strtotime($fechaEntrevista);
     $fechaSql = $timestamp ? date('Y-m-d H:i:s', $timestamp) : null;
     $fechaTexto = $timestamp ? date('d/m/Y H:i', $timestamp) : $fechaEntrevista;
     $notaRegistro .= ' | Cita agendada: ' . $fechaTexto;
-
-    if ($actualizarEstado || $postulacion['estado'] === 'nueva' || $postulacion['estado'] === 'en_proceso') {
-        $nuevoEstado = 'entrevista';
-    }
 
     $comentariosSeg = trim((string)($postulacion['comentario_seguimiento'] ?? ''));
     $comentariosSegFinal = ($comentariosSeg !== '' ? $comentariosSeg . "\n" : '') . $notaRegistro;
@@ -243,7 +250,6 @@ if ($tipoCorreo === 'positivo' && $fechaEntrevista !== '') {
     $sqlUpdate = "
         UPDATE patch_postulaciones
         SET
-            estado = ?,
             fecha_entrevista = ?,
             fecha_ultimo_correo = NOW(),
             tipo_ultimo_correo = ?,
@@ -254,22 +260,17 @@ if ($tipoCorreo === 'positivo' && $fechaEntrevista !== '') {
     ";
     $stmtUpdate = $conn->prepare($sqlUpdate);
     if ($stmtUpdate) {
-        $stmtUpdate->bind_param('ssssi', $nuevoEstado, $fechaSql, $tipoCorreo, $comentariosSegFinal, $idPostulacion);
+        $stmtUpdate->bind_param('sssi', $fechaSql, $tipoCorreo, $comentariosSegFinal, $idPostulacion);
         $stmtUpdate->execute();
         $stmtUpdate->close();
     }
 } else {
-    if ($tipoCorreo === 'negativo' && $actualizarEstado) {
-        $nuevoEstado = 'descartado';
-    }
-
     $comentariosSeg = trim((string)($postulacion['comentario_seguimiento'] ?? ''));
     $comentariosSegFinal = ($comentariosSeg !== '' ? $comentariosSeg . "\n" : '') . $notaRegistro;
 
     $sqlUpdate = "
         UPDATE patch_postulaciones
         SET
-            estado = ?,
             fecha_ultimo_correo = NOW(),
             tipo_ultimo_correo = ?,
             comentario_seguimiento = ?,
@@ -279,16 +280,17 @@ if ($tipoCorreo === 'positivo' && $fechaEntrevista !== '') {
     ";
     $stmtUpdate = $conn->prepare($sqlUpdate);
     if ($stmtUpdate) {
-        $stmtUpdate->bind_param('sssi', $nuevoEstado, $tipoCorreo, $comentariosSegFinal, $idPostulacion);
+        $stmtUpdate->bind_param('ssi', $tipoCorreo, $comentariosSegFinal, $idPostulacion);
         $stmtUpdate->execute();
         $stmtUpdate->close();
     }
 }
 
 respuestaJSON(true, 'Correo enviado exitosamente a ' . $correoDestino . '.', [
-    'id'                   => $idPostulacion,
-    'estado'               => $nuevoEstado,
-    'tipo_correo'          => $tipoCorreo,
-    'fecha_ultimo_correo'  => date('Y-m-d H:i:s'),
+    'id'                     => $idPostulacion,
+    'estado'                 => $estadoActual,
+    'tipo_correo'            => $tipoCorreo,
+    'etiqueta_correo'        => $etiquetaRegistro,
+    'fecha_ultimo_correo'    => date('Y-m-d H:i:s'),
     'comentario_seguimiento' => $comentariosSegFinal
 ]);

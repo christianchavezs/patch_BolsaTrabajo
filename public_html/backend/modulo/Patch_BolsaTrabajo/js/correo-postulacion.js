@@ -10,19 +10,73 @@
     'use strict';
 
     let cachePlantillas = null;
-    let tipoActual = 'positivo'; // 'positivo' | 'negativo'
+    let tipoActual = 'positivo';
+    let modoFechaActual = 'ninguna'; // 'ninguna' | 'puntual' | 'intervalo'
     let edicionManualActivada = false;
 
     const EMPRESA_NOMBRE = 'Kombitec';
+
+    const CONFIG_TIPOS = {
+        positivo: {
+            badgeClass: 'patch-pill-tipo positive',
+            badgeHtml: '<i class="fa fa-calendar-check"></i> Cita de Entrevista',
+            etiquetaBanner: 'Positivo / Cita de Entrevista',
+            usaFecha: true,
+            labelFecha: '<i class="fa fa-calendar-check" style="color: #16a34a;"></i> Fecha y hora de la entrevista acordada:',
+            tipFecha: 'Ingresa la fecha y hora que acordaste con el candidato en la llamada telefónica. Se insertará automáticamente en el cuerpo del correo.',
+            asuntoDefault: 'Seguimiento a tu postulación en Kombitec - Entrevista laboral',
+            cuerpoDefault: 'Estimado/a {nombre},\n\nConforme a lo acordado telefónicamente, confirmamos tu entrevista el {fecha_entrevista}.\n\nAtentamente,\nEquipo de Recursos Humanos\n{empresa}'
+        },
+        examen_medico: {
+            badgeClass: 'patch-pill-tipo positive',
+            badgeHtml: '<i class="fa fa-stethoscope"></i> Examen Médico',
+            etiquetaBanner: 'Examen Médico',
+            usaFecha: false,
+            labelFecha: '<i class="fa fa-stethoscope" style="color: #0d9488;"></i> Fecha y hora del examen médico:',
+            tipFecha: 'Selecciona la fecha y hora programadas para el examen médico laboral.',
+            asuntoDefault: 'Siguiente etapa en tu proceso - Examen médico | {vacante} - {empresa}',
+            cuerpoDefault: 'Estimado/a {nombre},\n\nAvanzas a la etapa de examen médico para la vacante de {vacante}.\n\nPuedes acudir de lunes a viernes en el horario indicado por nuestro equipo.\n\nAtentamente,\nEquipo de Recursos Humanos\n{empresa}'
+        },
+        estudio_socioeconomico: {
+            badgeClass: 'patch-pill-tipo positive',
+            badgeHtml: '<i class="fa fa-house-user"></i> Estudio Socioeconómico',
+            etiquetaBanner: 'Estudio Socioeconómico',
+            usaFecha: false,
+            labelFecha: '<i class="fa fa-house-user" style="color: #0284c7;"></i> Fecha y hora del estudio socioeconómico:',
+            tipFecha: 'Selecciona la fecha y hora acordadas para realizar el estudio socioeconómico.',
+            asuntoDefault: 'Siguiente etapa en tu proceso - Estudio socioeconómico | {vacante} - {empresa}',
+            cuerpoDefault: 'Estimado/a {nombre},\n\nAvanzas a la etapa de estudio socioeconómico para la vacante de {vacante}.\n\nCompartiremos tus datos con una empresa externa especializada, quien te contactará próximamente.\n\nAtentamente,\nEquipo de Recursos Humanos\n{empresa}'
+        },
+        aceptado: {
+            badgeClass: 'patch-pill-tipo positive',
+            badgeHtml: '<i class="fa fa-user-check"></i> Aceptado / Contratación y Papelería',
+            etiquetaBanner: 'Aceptado / Alta y Papelería',
+            usaFecha: true,
+            labelFecha: '<i class="fa fa-file-signature" style="color: #15803d;"></i> Fecha y hora para firma de contrato y alta:',
+            tipFecha: 'Indica la fecha y hora en la que el candidato debe presentarse con su papelería para firmar contrato.',
+            asuntoDefault: '¡Felicidades! Has sido seleccionado/a para {vacante} en {empresa}',
+            cuerpoDefault: 'Estimado/a {nombre},\n\n¡Muchas felicidades! Has sido seleccionado/a para {vacante} en {empresa}.\n\n📅 Cita para firma de contrato: {fecha_entrevista}\n\nPor favor preséntate con tu papelería completa.\n\nAtentamente,\nEquipo de Recursos Humanos\n{empresa}'
+        },
+        negativo: {
+            badgeClass: 'patch-pill-tipo negative',
+            badgeHtml: '<i class="fa fa-circle-xmark"></i> Plantilla Negativa / Descarte',
+            etiquetaBanner: 'Negativo / Descarte',
+            usaFecha: false,
+            labelFecha: '',
+            tipFecha: '',
+            asuntoDefault: 'Agradecimiento por tu interés en Kombitec - Vacante de {vacante}',
+            cuerpoDefault: 'Estimado/a {nombre},\n\nAgradecemos tu interés en {vacante} en {empresa}.\n\nAtentamente,\nEquipo de Recursos Humanos\n{empresa}'
+        }
+    };
 
     function obtenerElemento(id) {
         return document.getElementById(id);
     }
 
-    /**
-     * Formatea un valor datetime (YYYY-MM-DDTHH:MM) en texto legible en español.
-     * Ejemplo: "Jueves, 12 de Noviembre de 2026 a las 10:30 hrs"
-     */
+    function obtenerEtiquetaTipoCorreo(tipo) {
+        return (CONFIG_TIPOS[tipo] && CONFIG_TIPOS[tipo].etiquetaBanner) || tipo;
+    }
+
     function formatearFechaHoraLegible(valorDatetime) {
         if (!valorDatetime) return '[Fecha y hora por definir]';
 
@@ -41,8 +95,8 @@
             const mes = meses[fechaObj.getMonth()];
             const anio = fechaObj.getFullYear();
 
-            let horas = fechaObj.getHours();
-            let minutos = fechaObj.getMinutes();
+            const horas = fechaObj.getHours();
+            const minutos = fechaObj.getMinutes();
             const horasStr = horas < 10 ? '0' + horas : horas;
             const minutosStr = minutos < 10 ? '0' + minutos : minutos;
 
@@ -52,9 +106,63 @@
         }
     }
 
-    /**
-     * Carga las plantillas desde el servidor si no están en caché.
-     */
+    function formatearSoloFechaLegible(valorFecha) {
+        if (!valorFecha) return '';
+        const partes = String(valorFecha).split('-');
+        if (partes.length !== 3) return valorFecha;
+        const meses = [
+            'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+            'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+        ];
+        const anio = partes[0];
+        const mesIdx = parseInt(partes[1], 10) - 1;
+        const dia = parseInt(partes[2], 10);
+        if (isNaN(mesIdx) || isNaN(dia) || !meses[mesIdx]) return valorFecha;
+        return dia + ' de ' + meses[mesIdx] + ' de ' + anio;
+    }
+
+    function construirTextoIntervalo() {
+        const fInicio = (obtenerElemento('intervaloFechaInicio') || {}).value || '';
+        const fFin = (obtenerElemento('intervaloFechaFin') || {}).value || '';
+        const hLVInicio = (obtenerElemento('intervaloHoraLVInicio') || {}).value || '08:00';
+        const hLVFin = (obtenerElemento('intervaloHoraLVFin') || {}).value || '16:00';
+        const checkFS = obtenerElemento('checkHorarioFinSemana');
+        const incluyeFS = Boolean(checkFS && checkFS.checked);
+        const hFSInicio = (obtenerElemento('intervaloHoraFSInicio') || {}).value || '09:00';
+        const hFSFin = (obtenerElemento('intervaloHoraFSFin') || {}).value || '13:00';
+
+        if (!fInicio && !fFin) {
+            return '[Periodo y horarios por definir]';
+        }
+
+        let rango = '';
+        if (fInicio && fFin) {
+            rango = 'Del ' + formatearSoloFechaLegible(fInicio) + ' al ' + formatearSoloFechaLegible(fFin);
+        } else if (fInicio) {
+            rango = 'A partir del ' + formatearSoloFechaLegible(fInicio);
+        } else {
+            rango = 'Hasta el ' + formatearSoloFechaLegible(fFin);
+        }
+
+        let horario = 'Lunes a Viernes de ' + hLVInicio + ' a ' + hLVFin + ' hrs';
+        if (incluyeFS) {
+            horario += ' | Sábado y Domingo de ' + hFSInicio + ' a ' + hFSFin + ' hrs';
+        }
+
+        return rango + ' (' + horario + ')';
+    }
+
+    function obtenerTextoProgramacionActual() {
+        if (modoFechaActual === 'puntual') {
+            const selectorFecha = obtenerElemento('selectorFechaEntrevista');
+            return (selectorFecha && selectorFecha.value) ? formatearFechaHoraLegible(selectorFecha.value) : '';
+        }
+        if (modoFechaActual === 'intervalo') {
+            return construirTextoIntervalo();
+        }
+        return '';
+    }
+
     async function cargarPlantillas() {
         if (cachePlantillas) return cachePlantillas;
 
@@ -76,9 +184,6 @@
         return null;
     }
 
-    /**
-     * Genera el texto reemplazando las variables con los datos del postulante.
-     */
     function construirMensaje(textoBase, postulacion, fechaEntrevistaTexto) {
         const nombre = (postulacion.nombre_completo || 'Candidato').trim();
         const vacanteObj = postulacion.vacante || {};
@@ -92,14 +197,12 @@
             .replace(/\{empresa\}/g, EMPRESA_NOMBRE);
     }
 
-    /**
-     * Abre el modal de envío de correo configurado según el tipo ('positivo' o 'negativo').
-     */
     async function abrirModalEnviarCorreo(tipo) {
         const modal = obtenerElemento('modalEnviarCorreo');
         if (!modal) return;
 
-        tipoActual = (tipo === 'negativo') ? 'negativo' : 'positivo';
+        tipoActual = CONFIG_TIPOS[tipo] ? tipo : 'positivo';
+        const cfg = CONFIG_TIPOS[tipoActual];
         edicionManualActivada = false;
 
         const postulacion = typeof window.obtenerPostulacionActual === 'function'
@@ -113,18 +216,12 @@
             return;
         }
 
-        // 1. Cargar las plantillas si no se han obtenido
         const plantillas = await cargarPlantillas();
         const plantillaActual = (plantillas && plantillas[tipoActual]) ? plantillas[tipoActual] : {
-            asunto: (tipoActual === 'positivo')
-                ? 'Seguimiento a tu postulación en Kombitec - Entrevista laboral'
-                : 'Agradecimiento por tu interés en Kombitec - Vacante de {vacante}',
-            cuerpo: (tipoActual === 'positivo')
-                ? 'Estimado/a {nombre},\n\nConforme a lo acordado telefónicamente, confirmamos tu entrevista el {fecha_entrevista}.\n\nAtentamente,\nEquipo de Recursos Humanos\n{empresa}'
-                : 'Estimado/a {nombre},\n\nAgradecemos tu interés en {vacante} en {empresa}.\n\nAtentamente,\nEquipo de Recursos Humanos\n{empresa}'
+            asunto: cfg.asuntoDefault,
+            cuerpo: cfg.cuerpoDefault
         };
 
-        // 2. Llenar tarjeta del candidato
         const nombreCandidato = postulacion.nombre_completo || 'Sin nombre';
         const correoCandidato = postulacion.correo || 'Sin correo registrado';
         const vacanteObj = postulacion.vacante || {};
@@ -146,28 +243,37 @@
         const elVacante = obtenerElemento('correoVacanteCandidato');
         if (elVacante) elVacante.textContent = vacanteTitulo;
 
-        // 3. Ajustar badge y secciones según tipo
         const badgeTipo = obtenerElemento('badgeTipoCorreo');
         const seccionCita = obtenerElemento('seccionCitaEntrevista');
-        const textoActualizarEstado = obtenerElemento('textoActualizarEstado');
-        const checkActualizar = obtenerElemento('checkActualizarEstado');
+        const seccionIntervalo = obtenerElemento('seccionIntervaloFechas');
+        const labelFecha = obtenerElemento('labelFechaCitaCorreo');
+        const tipFecha = obtenerElemento('tipFechaCitaCorreo');
         const selectorFecha = obtenerElemento('selectorFechaEntrevista');
+        const checkFS = obtenerElemento('checkHorarioFinSemana');
+        const grupoFS = obtenerElemento('grupoHorarioFinSemana');
 
-        if (checkActualizar) checkActualizar.checked = true;
+        if (badgeTipo) {
+            badgeTipo.className = cfg.badgeClass;
+            badgeTipo.innerHTML = cfg.badgeHtml;
+        }
 
-        if (tipoActual === 'positivo') {
-            if (badgeTipo) {
-                badgeTipo.className = 'patch-pill-tipo positive';
-                badgeTipo.innerHTML = '<i class="fa fa-circle-check"></i> Plantilla Positiva / Cita';
-            }
+        // Determinar modo de fecha desde BD ('ninguna' | 'puntual' | 'intervalo')
+        if (plantillaActual && plantillaActual.modo_fecha) {
+            modoFechaActual = plantillaActual.modo_fecha;
+        } else if (plantillaActual && plantillaActual.requiere_fecha !== undefined) {
+            modoFechaActual = Number(plantillaActual.requiere_fecha) === 1 ? 'puntual' : 'ninguna';
+        } else {
+            modoFechaActual = cfg.usaFecha ? 'puntual' : 'ninguna';
+        }
+
+        if (modoFechaActual === 'puntual') {
             if (seccionCita) seccionCita.style.display = 'block';
-            if (textoActualizarEstado) {
-                textoActualizarEstado.innerHTML = 'Actualizar automáticamente el estado del aspirante a <strong>"Entrevista"</strong>';
-            }
+            if (seccionIntervalo) seccionIntervalo.style.display = 'none';
+            if (labelFecha) labelFecha.innerHTML = cfg.labelFecha || '<i class="fa fa-calendar-check" style="color: #16a34a;"></i> Fecha y hora de la cita:';
+            if (tipFecha) tipFecha.textContent = cfg.tipFecha || 'Selecciona la fecha y hora acordadas con el candidato.';
 
-            // Si el postulante ya tenía una fecha registrada
             if (selectorFecha) {
-                if (postulacion.fecha_entrevista) {
+                if (postulacion.fecha_entrevista && tipoActual === 'positivo') {
                     try {
                         const d = new Date(postulacion.fecha_entrevista);
                         if (!isNaN(d.getTime())) {
@@ -187,22 +293,25 @@
                     selectorFecha.value = '';
                 }
             }
-        } else {
-            if (badgeTipo) {
-                badgeTipo.className = 'patch-pill-tipo negative';
-                badgeTipo.innerHTML = '<i class="fa fa-circle-xmark"></i> Plantilla Negativa / Descarte';
-            }
+        } else if (modoFechaActual === 'intervalo') {
             if (seccionCita) seccionCita.style.display = 'none';
-            if (textoActualizarEstado) {
-                textoActualizarEstado.innerHTML = 'Actualizar automáticamente el estado del aspirante a <strong>"Descartado"</strong>';
-            }
+            if (seccionIntervalo) seccionIntervalo.style.display = 'block';
+            if (selectorFecha) selectorFecha.value = '';
+
+            // Limpiar fechas para que el usuario elija el intervalo actual
+            const fIni = obtenerElemento('intervaloFechaInicio');
+            const fFin = obtenerElemento('intervaloFechaFin');
+            if (fIni) fIni.value = '';
+            if (fFin) fFin.value = '';
+            if (checkFS) checkFS.checked = false;
+            if (grupoFS) grupoFS.style.display = 'none';
+        } else {
+            if (seccionCita) seccionCita.style.display = 'none';
+            if (seccionIntervalo) seccionIntervalo.style.display = 'none';
             if (selectorFecha) selectorFecha.value = '';
         }
 
-        // 4. Asunto y cuerpo procesados
-        const fechaTextoInicial = (selectorFecha && selectorFecha.value)
-            ? formatearFechaHoraLegible(selectorFecha.value)
-            : '';
+        const fechaTextoInicial = obtenerTextoProgramacionActual();
 
         const campoAsunto = obtenerElemento('campoAsuntoCorreo');
         if (campoAsunto) {
@@ -216,17 +325,12 @@
             campoCuerpo.classList.add('readonly');
         }
 
-        // 5. Restablecer estado de bloqueo
         actualizarEstadoBloqueoVisual(true);
 
-        // 6. Mostrar modal
         modal.classList.add('open');
         modal.setAttribute('aria-hidden', 'false');
     }
 
-    /**
-     * Cierra el modal de envío de correo.
-     */
     function cerrarModalEnviarCorreo() {
         const modal = obtenerElemento('modalEnviarCorreo');
         if (!modal) return;
@@ -235,9 +339,6 @@
         modal.setAttribute('aria-hidden', 'true');
     }
 
-    /**
-     * Actualiza la interfaz visual del estado de bloqueo / edición.
-     */
     function actualizarEstadoBloqueoVisual(estaBloqueado) {
         const badge = obtenerElemento('badgeEstadoBloqueo');
         const boton = obtenerElemento('btnToggleEditarCorreo');
@@ -282,28 +383,20 @@
         }
     }
 
-    /**
-     * Alterna entre bloqueado (plantilla oficial) y editable (personalizado).
-     */
     function toggleEdicionCorreo() {
         const textarea = obtenerElemento('campoCuerpoCorreo');
         if (!textarea) return;
 
         if (textarea.readOnly) {
-            // Desbloquear
             edicionManualActivada = true;
             actualizarEstadoBloqueoVisual(false);
         } else {
-            // Re-bloquear y restaurar plantilla
             const postulacion = typeof window.obtenerPostulacionActual === 'function'
                 ? window.obtenerPostulacionActual()
                 : null;
             if (!postulacion) return;
 
-            const selectorFecha = obtenerElemento('selectorFechaEntrevista');
-            const fechaTexto = (selectorFecha && selectorFecha.value)
-                ? formatearFechaHoraLegible(selectorFecha.value)
-                : '';
+            const fechaTexto = obtenerTextoProgramacionActual();
 
             const plantillaActual = (cachePlantillas && cachePlantillas[tipoActual]) ? cachePlantillas[tipoActual] : null;
             if (plantillaActual) {
@@ -315,42 +408,61 @@
         }
     }
 
-    /**
-     * Maneja el cambio de fecha y hora de la entrevista acordada.
-     */
-    function initSelectorFecha() {
-        const selectorFecha = obtenerElemento('selectorFechaEntrevista');
-        if (!selectorFecha) return;
+    function aplicarProgramacionEnTextarea() {
+        const postulacion = typeof window.obtenerPostulacionActual === 'function'
+            ? window.obtenerPostulacionActual()
+            : null;
+        if (!postulacion) return;
 
-        selectorFecha.addEventListener('change', function () {
-            const fechaValor = this.value;
-            const fechaLegible = formatearFechaHoraLegible(fechaValor);
+        const textarea = obtenerElemento('campoCuerpoCorreo');
+        if (!textarea) return;
 
-            const postulacion = typeof window.obtenerPostulacionActual === 'function'
-                ? window.obtenerPostulacionActual()
-                : null;
+        const fechaLegible = obtenerTextoProgramacionActual();
 
-            if (!postulacion) return;
-
-            const textarea = obtenerElemento('campoCuerpoCorreo');
-            if (!textarea) return;
-
-            // Si el texto está en modo plantilla o no ha sido editado a mano, regeneramos con la fecha actualizada
-            if (!edicionManualActivada && cachePlantillas && cachePlantillas[tipoActual]) {
-                textarea.value = construirMensaje(cachePlantillas[tipoActual].cuerpo, postulacion, fechaLegible);
-            } else {
-                // Si ya fue editado manualmente, intentamos reemplazar la línea de cita o avisar
-                const regexCita = /(📅\s*Cita de entrevista:\s*)([^\n\r]+)/i;
-                if (regexCita.test(textarea.value)) {
-                    textarea.value = textarea.value.replace(regexCita, '$1' + fechaLegible);
-                }
+        if (!edicionManualActivada && cachePlantillas && cachePlantillas[tipoActual]) {
+            textarea.value = construirMensaje(cachePlantillas[tipoActual].cuerpo, postulacion, fechaLegible);
+        } else {
+            const regexCita = /(📅\s*(?:Cita de entrevista|Cita de examen médico|Cita de estudio socioeconómico|Cita para firma de contrato|Periodo y horario|Horario y vigencia):\s*)([^\n\r]+)/i;
+            if (regexCita.test(textarea.value)) {
+                textarea.value = textarea.value.replace(regexCita, '$1' + fechaLegible);
             }
-        });
+        }
     }
 
-    /**
-     * Envía el correo mediante la API backend.
-     */
+    function initSelectorFecha() {
+        const selectorFecha = obtenerElemento('selectorFechaEntrevista');
+        if (selectorFecha) {
+            selectorFecha.addEventListener('change', aplicarProgramacionEnTextarea);
+        }
+
+        // Controles del modo intervalo
+        const idsIntervalo = [
+            'intervaloFechaInicio',
+            'intervaloFechaFin',
+            'intervaloHoraLVInicio',
+            'intervaloHoraLVFin',
+            'intervaloHoraFSInicio',
+            'intervaloHoraFSFin'
+        ];
+        idsIntervalo.forEach(function (id) {
+            const el = obtenerElemento(id);
+            if (el) {
+                el.addEventListener('change', aplicarProgramacionEnTextarea);
+            }
+        });
+
+        const checkFS = obtenerElemento('checkHorarioFinSemana');
+        const grupoFS = obtenerElemento('grupoHorarioFinSemana');
+        if (checkFS) {
+            checkFS.addEventListener('change', function () {
+                if (grupoFS) {
+                    grupoFS.style.display = this.checked ? 'grid' : 'none';
+                }
+                aplicarProgramacionEnTextarea();
+            });
+        }
+    }
+
     async function enviarCorreoCandidato() {
         const postulacion = typeof window.obtenerPostulacionActual === 'function'
             ? window.obtenerPostulacionActual()
@@ -363,16 +475,27 @@
             return;
         }
 
+        const cfg = CONFIG_TIPOS[tipoActual] || CONFIG_TIPOS.positivo;
         const campoAsunto = obtenerElemento('campoAsuntoCorreo');
         const campoCuerpo = obtenerElemento('campoCuerpoCorreo');
         const selectorFecha = obtenerElemento('selectorFechaEntrevista');
-        const checkActualizar = obtenerElemento('checkActualizarEstado');
         const btnEnviar = obtenerElemento('btnEnviarCorreoConfirmar');
 
         const asunto = campoAsunto ? campoAsunto.value.trim() : '';
         const cuerpo = campoCuerpo ? campoCuerpo.value.trim() : '';
-        const fechaEntrevista = (tipoActual === 'positivo' && selectorFecha) ? selectorFecha.value : '';
-        const actualizarEstado = checkActualizar && checkActualizar.checked ? '1' : '0';
+        let fechaEntrevista = '';
+        let fechaDetalle = '';
+
+        if (modoFechaActual === 'puntual' && selectorFecha) {
+            fechaEntrevista = selectorFecha.value;
+        } else if (modoFechaActual === 'intervalo') {
+            const fInicio = (obtenerElemento('intervaloFechaInicio') || {}).value || '';
+            const hLVInicio = (obtenerElemento('intervaloHoraLVInicio') || {}).value || '08:00';
+            if (fInicio) {
+                fechaEntrevista = fInicio + 'T' + hLVInicio;
+                fechaDetalle = construirTextoIntervalo();
+            }
+        }
 
         if (!asunto) {
             if (typeof window.mostrarToast === 'function') {
@@ -390,15 +513,21 @@
             return;
         }
 
-        if (tipoActual === 'positivo' && !fechaEntrevista) {
+        if (modoFechaActual === 'puntual' && !fechaEntrevista) {
             const continuar = confirm('No has seleccionado fecha y hora en el selector de la cita. ¿Deseas enviar el correo de todas formas?');
             if (!continuar) {
                 if (selectorFecha) selectorFecha.focus();
                 return;
             }
+        } else if (modoFechaActual === 'intervalo' && !fechaEntrevista) {
+            const continuar = confirm('No has seleccionado la fecha de inicio del intervalo. ¿Deseas enviar el correo de todas formas?');
+            if (!continuar) {
+                const fIni = obtenerElemento('intervaloFechaInicio');
+                if (fIni) fIni.focus();
+                return;
+            }
         }
 
-        // Estado de carga en el botón
         if (btnEnviar) {
             btnEnviar.disabled = true;
             btnEnviar.innerHTML = '<i class="fa fa-spinner fa-spin"></i> <span>Enviando correo...</span>';
@@ -411,7 +540,9 @@
             formData.append('asunto', asunto);
             formData.append('cuerpo', cuerpo);
             formData.append('fecha_entrevista', fechaEntrevista);
-            formData.append('actualizar_estado', actualizarEstado);
+            if (fechaDetalle) {
+                formData.append('fecha_detalle', fechaDetalle);
+            }
 
             const res = await fetch('api/enviar_correo_postulacion.php', {
                 method: 'POST',
@@ -429,21 +560,7 @@
                     window.mostrarToast(data.mensaje || 'Correo enviado exitosamente.', false);
                 }
 
-                // Actualizar la postulación actual en memoria
                 if (data.datos) {
-                    if (data.datos.estado) {
-                        postulacion.estado = data.datos.estado;
-                        if (typeof window.actualizarEstadoEnListado === 'function') {
-                            window.actualizarEstadoEnListado(postulacion.id, data.datos.estado);
-                        }
-                        if (typeof window.actualizarSelectorEstado === 'function') {
-                            // Sincronizar el selector de botones de estado en el modal
-                            document.querySelectorAll('.patch-status-option').forEach(function (btn) {
-                                btn.classList.toggle('active', btn.dataset.estado === data.datos.estado);
-                            });
-                        }
-                    }
-
                     postulacion.tipo_ultimo_correo = tipoActual;
                     postulacion.fecha_ultimo_correo = data.datos.fecha_ultimo_correo || new Date().toISOString();
 
@@ -455,11 +572,10 @@
                         }
                     }
 
-                    // Actualizar banner de último correo en el modal
                     const bannerUltimo = obtenerElemento('bannerUltimoCorreo');
                     const textoUltimo = obtenerElemento('textoUltimoCorreo');
                     if (bannerUltimo && textoUltimo) {
-                        const tipoTexto = tipoActual === 'positivo' ? 'Positivo / Cita' : 'Negativo / Descarte';
+                        const tipoTexto = data.datos.etiqueta_correo || obtenerEtiquetaTipoCorreo(tipoActual);
                         textoUltimo.textContent = 'Último correo enviado: ' + tipoTexto + ' (Ahora mismo)';
                         bannerUltimo.className = 'patch-mail-status-banner has-email';
                         bannerUltimo.style.display = 'flex';
@@ -482,11 +598,9 @@
         }
     }
 
-    // Inicialización de eventos al cargar el DOM
     document.addEventListener('DOMContentLoaded', function () {
         initSelectorFecha();
 
-        // Cerrar con clic en el backdrop del modal de correo
         const modal = obtenerElemento('modalEnviarCorreo');
         if (modal) {
             modal.addEventListener('click', function (e) {
@@ -497,10 +611,10 @@
         }
     });
 
-    // Exponer funciones necesarias globalmente
     window.abrirModalEnviarCorreo = abrirModalEnviarCorreo;
     window.cerrarModalEnviarCorreo = cerrarModalEnviarCorreo;
     window.toggleEdicionCorreo = toggleEdicionCorreo;
     window.enviarCorreoCandidato = enviarCorreoCandidato;
+    window.obtenerEtiquetaTipoCorreo = obtenerEtiquetaTipoCorreo;
 
 })(window, document);
