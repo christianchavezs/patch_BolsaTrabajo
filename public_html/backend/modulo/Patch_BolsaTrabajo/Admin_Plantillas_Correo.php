@@ -108,6 +108,204 @@ $description = "Administración de plantillas de correo para seguimiento de cand
     <!-- CSS del módulo -->
     <link rel="stylesheet" href="css/Admin_Navbar.css">
     <link rel="stylesheet" href="css/Admin_Plantillas.css">
+    <style>
+        .patch-interval-config-box {
+            margin-top: 14px;
+            padding: 16px;
+            background: #ffffff;
+            border: 1px solid #ccebd8;
+            border-radius: 10px;
+        }
+        .patch-interval-config-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .patch-interval-config-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #0b3b27;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .patch-interval-config-note {
+            font-size: 12px;
+            color: #475569;
+            margin-top: 3px;
+            line-height: 1.45;
+        }
+        .patch-interval-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .patch-interval-card {
+            background: #f4fcf7;
+            border: 1px solid #bbf7d0;
+            border-left: 4px solid #159a5b;
+            border-radius: 10px;
+            padding: 14px;
+        }
+        .patch-interval-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .patch-interval-card-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #0f633d;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .patch-btn-remove-interval {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #fff;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .patch-btn-remove-interval:hover {
+            background: #fef2f2;
+            border-color: #ef4444;
+        }
+        .patch-days-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+            display: block;
+        }
+        .patch-days-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+        .patch-day-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            font-size: 12.5px;
+            font-weight: 500;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.15s ease;
+        }
+        .patch-day-pill input[type="checkbox"] {
+            accent-color: #159a5b;
+            margin: 0;
+            cursor: pointer;
+        }
+        .patch-day-pill.selected {
+            background: #dff7e9;
+            border-color: #159a5b;
+            color: #0b3b27;
+            font-weight: 700;
+        }
+        .patch-blocks-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .patch-block-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .patch-block-row input[type="time"] {
+            width: 130px;
+            padding: 7px 10px;
+            font-size: 13px;
+        }
+        .patch-block-sep {
+            font-size: 12.5px;
+            color: #475569;
+            font-weight: 600;
+        }
+        .patch-btn-remove-block {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            color: #dc2626;
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+        .patch-btn-remove-block:hover {
+            background: #fef2f2;
+            border-color: #fca5a5;
+        }
+        .patch-btn-add-block,
+        .patch-btn-add-interval {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .patch-btn-add-block {
+            background: #ffffff;
+            border: 1px dashed #159a5b;
+            color: #0f633d;
+        }
+        .patch-btn-add-block:hover {
+            background: #eafaf1;
+        }
+        .patch-btn-add-interval {
+            margin-top: 10px;
+            background: #159a5b;
+            border: 1px solid #12834d;
+            color: #ffffff;
+        }
+        .patch-btn-add-interval:hover {
+            background: #12834d;
+        }
+        .patch-interval-alert {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            font-size: 12.5px;
+            display: none;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .patch-interval-alert.show {
+            display: flex;
+        }
+    </style>
 </head>
 <body>
     <?php
@@ -158,14 +356,22 @@ $description = "Administración de plantillas de correo para seguimiento de cand
             <?php $esPrimera = true; ?>
             <?php foreach ($configPlantillas as $clave => $cfg): ?>
                 <?php
-                $datosPlantilla = $plantillas[$clave] ?? ['asunto' => '', 'cuerpo' => '', 'requiere_fecha' => (!empty($cfg['con_fecha']) ? 1 : 0), 'modo_fecha' => (!empty($cfg['con_fecha']) ? 'puntual' : 'ninguna')];
+                $datosPlantilla = $plantillas[$clave] ?? [
+                    'asunto' => '',
+                    'cuerpo' => '',
+                    'requiere_fecha' => (!empty($cfg['con_fecha']) ? 1 : 0),
+                    'modo_fecha' => (!empty($cfg['con_fecha']) ? 'puntual' : 'ninguna'),
+                    'configuracion_intervalos' => ['intervalos' => []],
+                ];
                 $modoFechaActual = (string)($datosPlantilla['modo_fecha'] ?? ((int)($datosPlantilla['requiere_fecha'] ?? 0) === 1 ? 'puntual' : 'ninguna'));
                 if (!in_array($modoFechaActual, ['ninguna', 'puntual', 'intervalo'], true)) {
                     $modoFechaActual = 'ninguna';
                 }
+                $cfgIntervalosActual = $datosPlantilla['configuracion_intervalos'] ?? ['intervalos' => []];
+                $cfgIntervalosJson = json_encode($cfgIntervalosActual, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                 $mostrarChipFecha = $modoFechaActual !== 'ninguna';
                 $fechaDesc = $modoFechaActual === 'intervalo'
-                    ? '(Periodo y horarios)'
+                    ? '(Disponibilidad por intervalos)'
                     : ($cfg['fecha_desc'] !== '' ? $cfg['fecha_desc'] : '(Fecha y hora de la cita)');
                 ?>
                 <div class="patch-plantilla-panel <?php echo $esPrimera ? 'active' : ''; ?>" id="panel-<?php echo e($clave); ?>">
@@ -225,10 +431,39 @@ $description = "Administración de plantillas de correo para seguimiento de cand
                                     <label style="display: flex; align-items: flex-start; gap: 8px; background: #fff; border: 1px solid #d5e6dc; border-radius: 8px; padding: 10px 12px; cursor: pointer; font-size: 13px; color: #1e293b;">
                                         <input type="radio" class="radio-modo-fecha" data-clave="<?php echo e($clave); ?>" name="modo_fecha" value="intervalo" style="margin-top: 2px; accent-color: #159a5b;" <?php echo $modoFechaActual === 'intervalo' ? 'checked' : ''; ?>>
                                         <span>
-                                            <strong>Intervalo de fechas y horarios</strong>
-                                            <span style="display: block; font-size: 11.5px; color: #64748b; margin-top: 2px;">Rango de días con horario L-V y fin de semana (ej. examen médico).</span>
+                                            <strong>Disponibilidad por intervalos</strong>
+                                            <span style="display: block; font-size: 11.5px; color: #64748b; margin-top: 2px;">Días y bloques horarios habituales reutilizables; fechas por candidato al enviar.</span>
                                         </span>
                                     </label>
+                                </div>
+
+                                <!-- CONFIGURACIÓN HABITUAL DE INTERVALOS (SOLO MODALIDAD INTERVALO) -->
+                                <div
+                                    class="patch-interval-config-box"
+                                    id="box_intervalos_<?php echo e($clave); ?>"
+                                    data-clave="<?php echo e($clave); ?>"
+                                    data-config="<?php echo e($cfgIntervalosJson ?: '{"intervalos":[]}'); ?>"
+                                    style="<?php echo $modoFechaActual === 'intervalo' ? '' : 'display: none;'; ?>"
+                                >
+                                    <div class="patch-interval-config-header">
+                                        <div>
+                                            <div class="patch-interval-config-title">
+                                                <i class="fa fa-sliders" style="color: #159a5b;"></i>
+                                                <span>Configuración habitual de días y horarios</span>
+                                            </div>
+                                            <p class="patch-interval-config-note">
+                                                Define los días de la semana y bloques horarios (24 hrs) que se cargarán automáticamente al abrir el modal de envío. <strong>Las fechas específicas se eligen para cada candidato al enviar el correo.</strong>
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div class="patch-interval-list" id="lista_intervalos_<?php echo e($clave); ?>"></div>
+
+                                    <button type="button" class="patch-btn-add-interval" data-clave="<?php echo e($clave); ?>">
+                                        <i class="fa fa-plus"></i> Agregar intervalo
+                                    </button>
+
+                                    <div class="patch-interval-alert" id="alerta_intervalos_<?php echo e($clave); ?>" role="alert"></div>
                                 </div>
                             </div>
                             <div class="patch-form-group">
